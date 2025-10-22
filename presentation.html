@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProxiServe - Présentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            padding: 60px 80px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+
+        /* Navigation */
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            color: #666;
+            font-size: 16px;
+            z-index: 100;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            font-weight: 600;
+        }
+
+        .navigation-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 40px;
+            color: #666;
+            font-size: 14px;
+            z-index: 100;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Typography */
+        .slide h1 {
+            color: #1e3a8a;
+            font-size: 52px;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .slide h2 {
+            color: #1e3a8a;
+            font-size: 38px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            border-bottom: 5px solid #3b82f6;
+            padding-bottom: 15px;
+            display: inline-block;
+        }
+
+        .slide h3 {
+            color: #2563eb;
+            font-size: 26px;
+            margin: 25px 0 20px 0;
+            font-weight: 600;
+        }
+
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title-slide::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-50px, 50px) rotate(5deg); }
+        }
+
+        .logos-header {
+            position: absolute;
+            top: 40px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .logo-container {
+            background: white;
+            padding: 20px 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .logo-container img {
+            height: 100%;
+            width: auto;
+            max-width: 250px;
+            object-fit: contain;
+        }
+
+        .title-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        .title-slide h1 {
+            color: white;
+            font-size: 80px;
+            margin-bottom: 30px;
+            font-weight: 800;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .title-slide .subtitle {
+            font-size: 32px;
+            color: rgba(255,255,255,0.95);
+            margin: 30px auto;
+            max-width: 800px;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .authors-section {
+            margin-top: 80px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 40px 60px;
+            border-radius: 20px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .authors-list {
+            list-style: none;
+            padding: 0;
+            margin: 25px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .authors-list li {
+            font-size: 22px;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .university-info {
+            margin-top: 30px;
+            font-size: 18px;
+            opacity: 0.9;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            padding-top: 25px;
+        }
+
+        /* Conclusion Slide */
+        .conclusion-slide {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            justify-content: center;
+        }
+
+        .conclusion-slide::before {
+            content: '';
+            position: absolute;
+            bottom: -50%;
+            left: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(59,130,246,0.3) 0%, transparent 70%);
+        }
+
+        .conclusion-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .conclusion-slide h2 {
+            color: white;
+            border-color: white;
+            font-size: 50px;
+            margin-bottom: 40px;
+        }
+
+        .conclusion-main {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 35px 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .conclusion-benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 45px 0;
+        }
+
+        .benefit-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px 25px;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .benefit-icon {
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .benefit-card h3 {
+            color: white;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .benefit-card p {
+            font-size: 17px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .thank-you {
+            font-size: 42px;
+            font-weight: 800;
+            margin-top: 50px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .questions {
+            font-size: 22px;
+            margin-top: 18px;
+            opacity: 0.9;
+        }
+
+        /* Content Styles */
+        .bullet-points {
+            list-style: none;
+            padding: 0;
+            margin: 30px 0;
+        }
+
+        .bullet-points li {
+            padding: 12px 0 12px 50px;
+            position: relative;
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .bullet-points li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 28px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 8px solid #3b82f6;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .highlight-box strong {
+            color: #1e3a8a;
+            font-size: 20px;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 25px 0;
+        }
+
+        .column-box {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .column-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .column-box h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+            color: white;
+            padding: 30px 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(59,130,246,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-number {
+            font-size: 40px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 18px;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+            font-weight: 600;
+            font-size: 19px;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .content {
+            font-size: 20px;
+            line-height: 1.7;
+        }
+
+        .slide h3 {
+            color: #2563eb;
+            font-size: 22px;
+            margin: 20px 0 15px 0;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- SLIDE 1: TITLE -->
+        <div class="slide active title-slide">
+            <div class="logos-header">
+                <div class="logo-container">
+                    <img src="LOGO_SCIENCES_DEF_CMJN_med.jpg" alt="Sorbonne Université">
+                </div>
+                <div class="logo-container">
+                    <img src="Logo-CFAINSTA-bleu.png" alt="CFA INSTA">
+                </div>
+            </div>
+            <div class="title-content">
+                <h1>ProxiServe</h1>
+                <div class="subtitle">Plateforme de mise en relation entre particuliers et prestataires locaux</div>
+                <div class="authors-section">
+                    <ul class="authors-list">
+                        <li>ZAROUR Aymen</li>
+                        <li>DJOUANI Taqiyeddine</li>
+                        <li>MUNARI Alban</li>
+                        <li>CHAYA Lyes</li>
+                    </ul>
+                    <div class="university-info">
+                        Sorbonne Université — CFA INSTA Paris<br>
+                        Année 2025
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: LE PROBLÈME -->
+        <div class="slide">
+            <h2>Le Problème</h2>
+            <div class="content">
+                <ul class="bullet-points">
+                    <li>Les gens cherchent des services rapides et locaux</li>
+                    <li>Les plateformes actuelles sont compliquées</li>
+                    <li>Pas assez de diversité dans les services</li>
+                    <li>Manque de confiance entre clients et prestataires</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <strong>Question clé :</strong> Comment trouver rapidement un prestataire de confiance près de chez soi ?
+            </div>
+        </div>
+
+        <!-- SLIDE 3: NOTRE SOLUTION -->
+        <div class="slide">
+            <h2>Notre Solution : ProxiServe</h2>
+            <div class="two-columns">
+                <div class="column-box">
+                    <h3>Pour les Clients</h3>
+                    <ul class="bullet-points">
+                        <li>Gratuit 100%</li>
+                        <li>Recherche avec GPS</li>
+                        <li>Tous types de services</li>
+                        <li>Système d'évaluation</li>
+                    </ul>
+                </div>
+                <div class="column-box">
+                    <h3>Pour les Prestataires</h3>
+                    <ul class="bullet-points">
+                        <li>Abonnement simple</li>
+                        <li>Visibilité locale</li>
+                        <li>Pas de commission</li>
+                        <li>Flexible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: COMMENT ÇA MARCHE -->
+        <div class="slide">
+            <h2>Comment Ça Marche ?</h2>
+            <div class="content">
+                <ul class="bullet-points">
+                    <li><strong>1️⃣ Le client ouvre l'app</strong> — Recherche géolocalisée</li>
+                    <li><strong>2️⃣ Il trouve un prestataire</strong> — Profil, évaluations, disponibilité</li>
+                    <li><strong>3️⃣ Contact direct</strong> — Messagerie intégrée</li>
+                    <li><strong>4️⃣ Évaluation du service</strong> — Notation et commentaire</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: NOTRE PUBLIC -->
+        <div class="slide">
+            <h2>Notre Public Cible</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-number">👥</span>
+                    <span class="stat-label">Particuliers<br>Clients</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">🔧</span>
+                    <span class="stat-label">Particuliers<br>Prestataires</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">💼</span>
+                    <span class="stat-label">Professionnels<br>Indépendants</span>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <h3>Types de Services</h3>
+                <p style="font-size: 22px; line-height: 1.8;">
+                    Bricolage • Informatique • Garde d'enfants • Ménage • Plomberie •
+                    Électricité • Cours particuliers • Jardinage • Et plus encore...
+                </p>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: ANALYSE SWOT -->
+        <div class="slide">
+            <h2>Analyse SWOT</h2>
+            <div class="two-columns">
+                <div class="column-box" style="border-color: #10b981;">
+                    <h3 style="color: #10b981;">✓ Forces</h3>
+                    <ul style="list-style: none; padding: 0; font-size: 20px;">
+                        <li style="margin: 12px 0;">• Gratuit pour clients</li>
+                        <li style="margin: 12px 0;">• Diversité des services</li>
+                        <li style="margin: 12px 0;">• Modèle gagnant-gagnant</li>
+                    </ul>
+                </div>
+                <div class="column-box" style="border-color: #ef4444;">
+                    <h3 style="color: #ef4444;">✗ Faiblesses</h3>
+                    <ul style="list-style: none; padding: 0; font-size: 20px;">
+                        <li style="margin: 12px 0;">• Besoin masse critique</li>
+                        <li style="margin: 12px 0;">• Modération nécessaire</li>
+                        <li style="margin: 12px 0;">• Contrôle qualité</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="two-columns" style="margin-top: 20px;">
+                <div class="column-box" style="border-color: #3b82f6;">
+                    <h3 style="color: #3b82f6;">↗ Opportunités</h3>
+                    <ul style="list-style: none; padding: 0; font-size: 20px;">
+                        <li style="margin: 12px 0;">• Marché en croissance</li>
+                        <li style="margin: 12px 0;">• Partenariats locaux</li>
+                        <li style="margin: 12px 0;">• Expansion internationale</li>
+                    </ul>
+                </div>
+                <div class="column-box" style="border-color: #f59e0b;">
+                    <h3 style="color: #f59e0b;">⚠ Menaces</h3>
+                    <ul style="list-style: none; padding: 0; font-size: 20px;">
+                        <li style="margin: 12px 0;">• Concurrence forte</li>
+                        <li style="margin: 12px 0;">• Sécurité des données</li>
+                        <li style="margin: 12px 0;">• Conformité RGPD</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: MODÈLE ÉCONOMIQUE -->
+        <div class="slide">
+            <h2>Modèle Économique</h2>
+            <div class="highlight-box" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-color: #10b981;">
+                <h3 style="color: #10b981;">💰 Sources de Revenus</h3>
+                <ul class="bullet-points">
+                    <li><strong>Abonnements Prestataires</strong> : 5€, 10€ ou 40€ / mois</li>
+                    <li><strong>Partenariats Entreprises</strong> : 300€ / mois</li>
+                    <li><strong>Publicité Ciblée</strong> : Espaces sponsorisés</li>
+                </ul>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Offre</th>
+                        <th>Prix</th>
+                        <th>Avantages</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Essentiel</strong></td>
+                        <td>5€/mois</td>
+                        <td>3 services/semaine</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Avancé</strong></td>
+                        <td>10€/mois</td>
+                        <td>8 services/semaine</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Illimité</strong></td>
+                        <td>40€/mois</td>
+                        <td>Services illimités</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SLIDE 8: PROJECTIONS ANNÉE 1 -->
+        <div class="slide">
+            <h2>Projections Financières - Année 1</h2>
+            <div class="content">
+                <h3>Île-de-France (Paris région)</h3>
+            </div>
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-number">5K-20K</span>
+                    <span class="stat-label">Utilisateurs Inscrits</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">750-4K</span>
+                    <span class="stat-label">Prestataires Abonnés</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">20-80</span>
+                    <span class="stat-label">Entreprises Partenaires</span>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scénario</th>
+                        <th>Chiffre d'Affaires</th>
+                        <th>Coûts</th>
+                        <th>Résultat Net</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>BAS</strong></td>
+                        <td>174 000 €</td>
+                        <td>90 000 €</td>
+                        <td style="color: #10b981; font-weight: bold;">+87 100 €</td>
+                    </tr>
+                    <tr>
+                        <td><strong>HAUT</strong></td>
+                        <td>828 000 €</td>
+                        <td>314 000 €</td>
+                        <td style="color: #10b981; font-weight: bold;">+514 000 €</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SLIDE 9: PROJECTIONS ANNÉE 3-5 -->
+        <div class="slide">
+            <h2>Croissance & Expansion</h2>
+            <div class="two-columns">
+                <div class="column-box" style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%); color: white; border: none;">
+                    <h3 style="color: white;">📊 Année 3</h3>
+                    <p style="font-size: 20px;"><strong>France & Europe</strong></p>
+                    <p style="font-size: 36px; margin: 20px 0; font-weight: bold;">200K - 800K</p>
+                    <p style="font-size: 18px;">Utilisateurs</p>
+                    <p style="font-size: 36px; margin: 20px 0; font-weight: bold;">6.7M - 39.6M €</p>
+                    <p style="font-size: 18px;">Chiffre d'Affaires</p>
+                </div>
+                <div class="column-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+                    <h3 style="color: white;">🌍 Année 5</h3>
+                    <p style="font-size: 20px;"><strong>Mondial</strong></p>
+                    <p style="font-size: 36px; margin: 20px 0; font-weight: bold;">3M - 10M</p>
+                    <p style="font-size: 18px;">Utilisateurs</p>
+                    <p style="font-size: 36px; margin: 20px 0; font-weight: bold;">105M - 516M €</p>
+                    <p style="font-size: 18px;">Chiffre d'Affaires</p>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <h3>🎯 Stratégie d'Expansion</h3>
+                <p style="font-size: 22px;"><strong>An 1 :</strong> Île-de-France → <strong>An 2-3 :</strong> France + Europe → <strong>An 4-5 :</strong> Mondial</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: PLAN D'ACTION -->
+        <div class="slide">
+            <h2>Plan d'Action</h2>
+            <div class="content">
+                <h3>🎯 Objectifs Clés</h3>
+                <ul class="bullet-points">
+                    <li><strong>Lancer en 6 mois</strong> : Version fonctionnelle complète</li>
+                    <li><strong>1000 utilisateurs + 200 prestataires</strong> : Premiers 3 mois</li>
+                    <li><strong>5 partenariats</strong> : Première année</li>
+                    <li><strong>80% satisfaction</strong> : Objectif qualité</li>
+                </ul>
+                <div class="highlight-box" style="margin-top: 40px;">
+                    <h3>🔒 Sécurité & Conformité</h3>
+                    <p style="font-size: 20px; line-height: 1.8; margin-top: 15px;">
+                        <strong>→</strong> Vérification d'identité obligatoire (KYC)<br>
+                        <strong>→</strong> Conformité RGPD<br>
+                        <strong>→</strong> Modération active 24/7<br>
+                        <strong>→</strong> Hébergement cloud sécurisé
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: INDICATEURS DE PERFORMANCE -->
+        <div class="slide">
+            <h2>KPIs - Indicateurs de Performance</h2>
+            <div class="stats" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="stat-box">
+                    <span class="stat-number">👥</span>
+                    <span class="stat-label">Abonnés Payants<br>(Nombre)</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">💰</span>
+                    <span class="stat-label">ARPU<br>(Revenu moyen)</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">🔄</span>
+                    <span class="stat-label">Taux de Rétention<br>(Fidélité)</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">😊</span>
+                    <span class="stat-label">NPS<br>(Satisfaction)</span>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <h3>📈 Facteurs de Succès</h3>
+                <p style="font-size: 22px; line-height: 1.9; margin-top: 15px;">
+        <!-- SLIDE 12: CONCLUSION -->
+        <div class="slide conclusion-slide">
+            <div class="conclusion-content">
+                <h2>Conclusion</h2>
+                <div class="conclusion-main">
+                    <strong>ProxiServe</strong> — Une solution locale, rapide et fiable
+                </div>
+                
+                <div class="conclusion-benefits">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">👥</div>
+                        <h3>Pour les Clients</h3>
+                        <p>Accès gratuit et illimité à des services de proximité de qualité</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🔧</div>
+                        <h3>Pour les Prestataires</h3>
+                        <p>Visibilité accrue et flexibilité sans commission</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🌍</div>
+                        <h3>Pour la Communauté</h3>
+                        <p>Économie locale renforcée et liens sociaux créés</p>
+                    </div>
+                </div>
+
+                <div class="thank-you">
+                    Merci pour votre attention ! 🙏
+                </div>
+                <div class="questions">
+                    Avez-vous des questions ?
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: CONCLUSION -->
+        <div class="slide conclusion-slide">
+            <div class="conclusion-content">
+                <h2>Conclusion</h2>
+                <div class="conclusion-main">
+                    <strong>ProxiServe</strong> — Une solution locale, rapide et fiable
+                </div>
+                
+                <div class="conclusion-benefits">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">👥</div>
+                        <h3>Pour les Clients</h3>
+                        <p>Accès gratuit et illimité à des services de proximité de qualité</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🔧</div>
+                        <h3>Pour les Prestataires</h3>
+                        <p>Visibilité accrue et flexibilité sans commission</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🌍</div>
+                        <h3>Pour la Communauté</h3>
+                        <p>Économie locale renforcée et liens sociaux créés</p>
+                    </div>
+                </div>
+
+                <div class="thank-you">
+                    Merci pour votre attention ! 🙏
+                </div>
+                <div class="questions">
+                    Avez-vous des questions ?
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-number" id="slideNumber">1 / 12</div>
+    <div class="navigation-hint">← → ou espace pour naviguer</div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideNumber = document.getElementById('slideNumber');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            slideNumber.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Support du clic pour avancer
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.navigation-hint') || e.target.closest('.slide-number')) {
+                return;
+            }
+            nextSlide();
+        });
+    </script>
+</body>
+</html>
